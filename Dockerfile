@@ -1,4 +1,4 @@
-FROM php:8.4-apache-bookworm
+FROM php:8.6-apache-bookworm
 
 ARG VERSION=dev
 LABEL org.opencontainers.image.title="BitcoLi Node" \

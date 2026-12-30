@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.ico binary
+*.png binary
+src/www/common/phpqrcode.php linguist-vendored
+src/www/common/wordlist_en.txt linguist-vendored

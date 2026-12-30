@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BitcoLi2</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: #121212;
+      color: #f0f0f0;
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      padding: 40px 20px;
+    }
+
+    h1 {
+      font-size: 48px;
+      margin-bottom: 10px;
+      color: #f7931a;
+    }
+
+    h2 {
+      margin-top: 5px;
+      color: #ffd166;
+    }
+
+    p {
+      color: #d0d0d0;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .hero p {
+      font-size: 20px;
+      color: #bbbbbb;
+    }
+
+    .card {
+      background: #1e1e1e;
+      border-radius: 16px;
+      padding: 24px;
+      margin-top: 24px;
+      border: 1px solid #2b2b2b;
+    }
+
+    ul {
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 10px;
+    }
+
+    .warning {
+      background: #2a1d00;
+      border: 1px solid #6b4a00;
+      color: #ffd166;
+    }
+
+    .footer {
+      margin-top: 80px;
+      text-align: center;
+      color: #888;
+      font-size: 14px;
+    }
+
+    a {
+      color: #f7931a;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    code {
+      background: #2b2b2b;
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: #ffd166;
+    }
+
+.app-section {
+  display: flex;
+  align-items: flex-start;
+  gap: 40px;
+}
+
+.app-text {
+  flex: 2;
+}
+
+.app-image {
+  flex: 1;
+}
+
+.app-image img {
+  width: 100%;
+  display: block;
+  border-radius: 16px;
+  border: 1px solid #2b2b2b;
+}
+
+/* mobil */
+@media (max-width: 768px) {
+
+  .app-section {
+    flex-direction: column;
+  }
+
+  .app-image {
+    width: 100%;
+  }
+
+}
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <div class="hero">
+      <h1>BitcoLi2</h1>
+
+      <p>
+        Decentralizovaný Lightning nástroj pro malé skupiny lidí,
+        kteří si důvěřují.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>🧠 O projektu</h2>
+
+      <p>
+        BitcoLi2 vznikl jako reakce na současný stav,
+        kdy regulace postupně likvidují malé poskytovatele Lightning služeb
+        a vedou k centralizaci celého ekosystému.
+      </p>
+
+      <p>
+        Místo jedné velké firmy spravující prostředky tisíců uživatelů
+        podporuje BitcoLi2 opačný přístup:
+      </p>
+
+      <ul>
+        <li>mnoho malých nezávislých uzlů</li>
+        <li>malé zůstatky („na pár piv“)</li>
+        <li>důvěra mezi lidmi v reálném světě</li>
+      </ul>
+    </div>
+
+    <div class="card warning">
+      <h2>⚠️ Důležité</h2>
+
+      <p>
+        Prostředky jsou ukládány na uzlu provozovaném konkrétní osobou.
+      </p>
+
+      <p>
+        Důvěřujte pouze lidem, které osobně znáte
+        a neukládejte více, než jste ochotni ztratit.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>🔐 Bezpečnost</h2>
+
+      <ul>
+        <li>Každý požadavek na platbu je podepsán klientem</li>
+        <li>Každá faktura je podepsána serverem</li>
+        <li>Podpisy ed25519</li>
+        <li>Veškerá komunikace je šifrována (x25519 + ChaCha20-Poly1305)</li>
+        <li>Komunikace probíhá přes Tor (.onion)</li>
+      </ul>
+
+      <p>
+        Nelze tedy popřít:
+      </p>
+
+      <ul>
+        <li>„Tuto platbu jsem neposlal.“</li>
+        <li>„Tato faktura nikdy neexistovala.“</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>⚡ Filosofie</h2>
+
+      <p>
+        BitcoLi2 není banka.
+      </p>
+
+      <p>
+        Je to komunitní nástroj založený na jednoduché myšlence:
+      </p>
+
+      <p>
+        <strong>
+          Malé částky.
+Známí lidé.
+Skutečná odpovědnost.
+        </strong>
+      </p>
+
+      <p>
+        Důvěra není založená na regulaci,
+        ale na skutečných vztazích mezi lidmi.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>🚀 Cíle projektu</h2>
+
+      <ul>
+        <li>jednoduchá instalace pomocí Umbrel pluginu</li>
+        <li>žádná síťová magie</li>
+        <li>automatické využití Toru</li>
+        <li>automatické šifrované (ChaCha20-Poly1305) zálohování transakcí na jiný uzel BitcoLi</li>
+        <li>plné obnovení všech transakcí po zadání seedu</li>
+        <li>maximální jednoduchost</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>📱 Klientská aplikace</h2>
+
+      <p>
+        Aplikace umožňuje připojení k více uzlům současně.
+      </p>
+
+      <p>
+        Každý uzel představuje samostatnou peněženku
+        s vlastní účetní knihou a vlastními klíči.
+      </p>
+    </div>
+
+
+
+<div class="card app-section">
+
+  <div class="app-text">
+
+    <h2>📦 Jak začít</h2>
+
+    <p>
+      Klientská aplikace je aktuálně dostupná pouze pro Android
+      a to jako APK soubor, nebo otevřená testovací verze na Google Play.
+    </p>
+
+    <p>
+      Veřejné testování na Google Play:<br>
+      <a href="https://play.google.com/store/apps/details?id=com.bitcoli.client" target="_blank">
+        https://play.google.com/store/apps/details?id=com.bitcoli.client
+      </a>
+    </p>
+
+
+    <p>
+      Adresa pro stažení APK souboru:<br>
+      <a href="https://bitcoli.com/bv2/download/" target="_blank">
+        https://bitcoli.com/bv2/download/
+      </a>
+    </p>
+
+    <p>
+    </p>
+
+    <p>
+      Po instalaci stačí naskenovat QR kód Vašeho uzlu,
+      nebo můžete přidat testovací peněženku.
+    </p>
+
+  </div>
+
+  <div class="app-image">
+    <img
+      src="img/bitcoli2-cs.png"
+      alt="BitcoLi2 Android aplikace"
+    />
+  </div>
+
+</div>
+
+<div class="card">
+  <h2>🖥️ BitcoLi uzel</h2>
+
+  <p>
+    Serverová část (BitcoLi node) je aktuálně dostupná
+    jako Umbrel Community App Store.
+  </p>
+
+  <p>
+    Instalace:
+  </p>
+      <ul>
+        <li>Ve svém Umbrelu otevřete App Store</li>
+        <li>V pravém horním rohu klikněte na "...-&gt;Community App Stores"</li>
+        <li>Přidejte URL adresu "https://github.com/DocentJaryn/UmbrelStore"</li>
+        <li>Poté nainstalujte uzel BitcoLi</li>
+      </ul>
+
+  <p>
+</div>
+
+    <div class="card">
+      <h2>⚖️ Licence</h2>
+
+      <p>
+        Projekt je open-source a distribuovaný pod licencí
+        <strong>AGPLv3</strong>.
+      </p>
+    </div>
+
+    <div class="footer">
+      BitcoLi2 • Lightning between people ⚡
+    </div>
+
+  </div>
+
+</body>
+</html>

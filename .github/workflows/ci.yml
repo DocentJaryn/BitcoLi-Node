@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: curl, gd, pdo_mysql, sodium
+      - run: sudo apt-get update && sudo apt-get install -y mariadb-client p7zip-full
+      - name: PHP syntax
+        run: find src tests -name '*.php' -print0 | xargs -0 -n1 php -l > /dev/null
+      - name: Shell scripts
+        run: shellcheck --severity=warning *.sh src/docker/*.sh tests/run.sh
+      - name: Tests on a new database
+        run: tests/run.sh
+      - name: Tests on a database upgraded from schema 1
+        run: OLD_SCHEMA=1 tests/run.sh
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install as described in the README
+        run: |
+          echo test > /tmp/test.macaroon
+          ./install.sh --lnd-host host.docker.internal:8080 --macaroon /tmp/test.macaroon
+      - name: Node responds
+        run: |
+          curl -fsS --retry 10 --retry-delay 3 --retry-all-errors http://127.0.0.1:27609/status | tee /dev/stderr | grep -q '"code":0'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:27608/)" = 401
+          password=$(sed -n 's/^BITCOLI_UI_PASSWORD=//p' .env)
+          curl -fsS -u "admin:$password" http://127.0.0.1:27608/ | grep -q 'Generate new seed'
+          docker compose exec -T tor test -s /data/tor/hostname
+      - if: failure()
+        run: docker compose ps -a && docker compose logs --tail 100

@@ -1,0 +1,20 @@
+# Tajné údaje a data uzlu
+.env
+.env.*
+.env.tmp
+!.env.example
+/data/
+/mysql_data/
+*.macaroon
+*.pem
+tls.cert
+
+# Testy
+/tests/tmp/
+
+# Editory a systém
+.idea/
+.vscode/
+nbproject/
+.DS_Store
+Thumbs.db

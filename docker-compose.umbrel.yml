@@ -1,0 +1,13 @@
+# Doplněk pro Umbrel: připojí aplikaci do sítě, ve které běží LND.
+# Databáze a Tor v ní schválně nejsou.
+services:
+  bitcoli:
+    networks:
+      - umbrel_main_network
+  bitcoli-worker:
+    networks:
+      - umbrel_main_network
+
+networks:
+  umbrel_main_network:
+    external: true

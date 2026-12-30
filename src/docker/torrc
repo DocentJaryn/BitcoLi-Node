@@ -1,0 +1,14 @@
+DataDirectory /tmp/tor
+Log notice stdout
+
+# SOCKS proxy pro zálohy a heartbeat, dostupná jen z privátních sítí Dockeru.
+# Výchozí SocksPort poslouchá jen na 127.0.0.1 a ostatní kontejnery by se nepřipojily.
+SocksPort 0.0.0.0:9050
+SocksPolicy accept 127.0.0.0/8
+SocksPolicy accept 10.0.0.0/8
+SocksPolicy accept 172.16.0.0/12
+SocksPolicy accept 192.168.0.0/16
+SocksPolicy reject *
+
+HiddenServiceDir /data/tor
+HiddenServicePort 80 bitcoli-app:27609

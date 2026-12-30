@@ -1,0 +1,8 @@
+# Zpřístupní databázi v síti. Zapíná a vypíná ho ./db-remote-access.sh.
+services:
+  mariadb:
+    ports:
+      - "${DEVDB_BIND:-0.0.0.0}:${DEVDB_PORT:-3306}:3306"
+    networks:
+      - database
+      - default     # síť "database" je interní, port by z ní nebyl dostupný

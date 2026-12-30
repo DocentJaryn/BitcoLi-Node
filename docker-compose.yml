@@ -1,0 +1,119 @@
+# Samostatná instalace. Nastavení je v souboru .env, vytvoří ho ./install.sh.
+# Na Umbrelu, kde má uzel mluvit s LND po interní síti, přidejte:
+#   docker compose -f docker-compose.yml -f docker-compose.umbrel.yml up -d
+
+x-app: &app
+  image: ${BITCOLI_IMAGE:-bitcoli-node:local}
+  build: .
+  user: "${PUID:-1000}:${PGID:-1000}"
+  restart: unless-stopped
+  environment:
+    BITCOLI_MYSQL_HOST: ${BITCOLI_MYSQL_HOST:-bitcoli-db}
+    BITCOLI_MYSQL_DATABASE: ${MYSQL_DATABASE:-bitcoliv2}
+    BITCOLI_MYSQL_USER: ${MYSQL_USER:-bitcoli}
+    BITCOLI_MYSQL_PSWD: ${MYSQL_PASSWORD:?Run ./install.sh first}
+    BITCOLI_KEYS_DIR: /data/keys
+    BITCOLI_BACKUPS_DIR: /data/backups
+    BITCOLI_TOR_DIR: /data/tor
+    BITCOLI_TOR_HOST: ${BITCOLI_TOR_HOST:-}
+    BITCOLI_TOR_PROXY: ${BITCOLI_TOR_PROXY:-bitcoli-tor:9050}
+    BITCOLI_API_PORT: ${BITCOLI_API_PORT:-27609}
+    BITCOLI_UI_PASSWORD: ${BITCOLI_UI_PASSWORD:?Set BITCOLI_UI_PASSWORD in .env}
+    BITCOLI_HEARTBEAT: ${BITCOLI_HEARTBEAT:-1}
+    LND_HOST: ${LND_HOST:?Set LND_HOST in .env}
+    LND_MACAROON: /run/lnd/lnd.macaroon
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  volumes:
+    - ./data:/data
+    - type: bind
+      source: ${LND_MACAROON_HOST_PATH:?Set LND_MACAROON_HOST_PATH in .env}
+      target: /run/lnd/lnd.macaroon
+      read_only: true
+      bind:
+        create_host_path: false   # chybějící soubor je chyba, ne prázdný adresář
+  depends_on:
+    mariadb:
+      condition: service_healthy
+  networks:
+    - default
+    - database
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  bitcoli:
+    <<: *app
+    container_name: bitcoli-app
+    ports:
+      - "${BITCOLI_UI_BIND:-127.0.0.1}:27608:27608"     # administrace
+      - "${BITCOLI_API_BIND:-0.0.0.0}:${BITCOLI_API_PORT:-27609}:27609"   # API pro klienty
+
+  bitcoli-worker:
+    <<: *app
+    container_name: bitcoli-worker
+    init: true
+    command: ["php", "/var/www/common/ln-listener.php"]
+    healthcheck:
+      # Worker značku obnovuje při každém průchodu smyčkou (do 45 s)
+      test: ["CMD-SHELL", "[ $$(( $$(date +%s) - $$(stat -c %Y /tmp/bitcoli-worker.alive) )) -lt 300 ]"]
+      interval: 60s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+
+  mariadb:
+    image: mariadb:10.11
+    container_name: bitcoli-db
+    # Bez "user:" schválně: obraz si sám nastaví vlastníka mysql_data a pak se vzdá roota.
+    # S pevným uživatelem selže, když adresář vytvoří Docker (patří pak rootovi).
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Run ./install.sh first}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-bitcoliv2}
+      MYSQL_USER: ${MYSQL_USER:-bitcoli}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Run ./install.sh first}
+      # Převede systémové tabulky ze starší verze (dřív se používala 10.5)
+      MARIADB_AUTO_UPGRADE: "1"
+    volumes:
+      - ./mysql_data:/var/lib/mysql
+      - ./src/docker/init.sql:/docker-entrypoint-initdb.d/10-init.sql:ro
+      - ./src/docker/20-grants.sh:/docker-entrypoint-initdb.d/20-grants.sh:ro
+    healthcheck:
+      # Skutečné přihlášení: "mariadb-admin ping" projde i se špatným heslem.
+      # Přes TCP: dočasný server při první inicializaci síť nemá
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mariadb -h127.0.0.1 -u$$MYSQL_USER $$MYSQL_DATABASE -e 'SELECT 1' > /dev/null"]
+      interval: 10s
+      timeout: 5s
+      start_period: 120s
+      retries: 12
+    networks:
+      - database
+
+  tor:
+    image: ${BITCOLI_TOR_IMAGE:-bitcoli-tor:local}
+    build:
+      context: src/docker
+      dockerfile: tor.Dockerfile
+    container_name: bitcoli-tor
+    user: "${PUID:-1000}:${PGID:-1000}"
+    restart: unless-stopped
+    environment:
+      HOME: /tmp
+    volumes:
+      - ./src/docker/torrc:/etc/tor/torrc:ro
+      - ./data/tor:/data/tor
+    # Tor adresu bitcoli-app překládá jen při startu. Musí tedy běžet až po ní
+    # a po každém jejím novém vytvoření se restartovat.
+    depends_on:
+      bitcoli:
+        condition: service_healthy
+        restart: true
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  default: {}
+  # Databáze nemá přístup ven a nevidí ji nic kromě aplikace
+  database:
+    internal: true

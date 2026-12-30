@@ -19,6 +19,9 @@ define('TABLES_TO_BACKUP', [
 // Pokud se liší, spustí se migrace (db_upgrading=1) a db_version se aktualizuje.
 define('DB_VERSION', 3);
 
+// Verze aplikace, do image ji nastavuje Dockerfile z souboru VERSION
+define('APP_VERSION', getenv('BITCOLI_VERSION') ?: 'dev');
+
 // URL proxy serveru pro heartbeat registraci
 define('PROXY_HEARTBEAT_URL', 'https://bitcoli.com/bv2/api/heartbeat/');
  

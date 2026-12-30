@@ -1,6 +1,7 @@
 FROM php:8.4-apache-bookworm
 
 ARG VERSION=dev
+ENV BITCOLI_VERSION="${VERSION}"
 LABEL org.opencontainers.image.title="BitcoLi Node" \
       org.opencontainers.image.description="Lightning wallet node for small groups of people who trust each other" \
       org.opencontainers.image.source="https://github.com/DocentJaryn/BitcoLi-Node" \

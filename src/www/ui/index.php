@@ -1229,7 +1229,7 @@ $backup_nodes_t = $GLOBALS["DB"]->query("SELECT * FROM backup_nodes ORDER BY idx
             <?php if ($saveOK): echo infoAlert();
             endif;
             ?>
-            <h1>BitcoLi_v2 Node</h1>
+            <h1>BitcoLi_v2 Node <small style="font-size:0.5em; color:#888">v<?= htmlspecialchars(APP_VERSION) ?></small></h1>
 
             <?php
             $in_maintenance = ($configdb['maintenance'] ?? '0') === '1';

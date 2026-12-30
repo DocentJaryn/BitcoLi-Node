@@ -4,6 +4,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), ver
 
 ## [Unreleased]
 
+## [0.2.1]
+
+### Added
+
+- Admin: the node version is shown in the page header.
+
 ## [0.2.0]
 
 ### Added

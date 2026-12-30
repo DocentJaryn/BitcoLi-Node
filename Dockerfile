@@ -1,7 +1,6 @@
 FROM php:8.4-apache-bookworm
 
 ARG VERSION=dev
-ENV BITCOLI_VERSION="${VERSION}"
 LABEL org.opencontainers.image.title="BitcoLi Node" \
       org.opencontainers.image.description="Lightning wallet node for small groups of people who trust each other" \
       org.opencontainers.image.source="https://github.com/DocentJaryn/BitcoLi-Node" \
@@ -24,6 +23,8 @@ RUN apt-get update \
 COPY src/docker/php.ini /usr/local/etc/php/conf.d/zz-bitcoli.ini
 COPY src/docker/apache.conf /etc/apache2/ports.conf
 COPY src/www /var/www
+# Verze se čte ze souboru, takže funguje i build bez build-argu (docker compose up --build)
+COPY VERSION /etc/bitcoli-version
 
 # Oba porty jsou nad 1024, root není potřeba
 USER 1000:1000

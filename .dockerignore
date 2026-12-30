@@ -2,3 +2,4 @@
 !src/www
 !src/docker/php.ini
 !src/docker/apache.conf
+!VERSION

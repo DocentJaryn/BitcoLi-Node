@@ -63,7 +63,7 @@ services:
       retries: 3
 
   mariadb:
-    image: mariadb:10.11
+    image: mariadb:13.1
     container_name: bitcoli-db
     # Bez "user:" schválně: obraz si sám nastaví vlastníka mysql_data a pak se vzdá roota.
     # S pevným uživatelem selže, když adresář vytvoří Docker (patří pak rootovi).
